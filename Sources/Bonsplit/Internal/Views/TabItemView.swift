@@ -1298,17 +1298,36 @@ private struct FaviconIconView: NSViewRepresentable {
 }
 
 /// What the tab's middle-click monitor does with one middle-button event.
+///
+/// A middle press that lands on the tab is claimed whole: the press and its
+/// release are both kept from the window, and the release closes the tab if it
+/// is still over it. A press that lands elsewhere is left alone, release
+/// included. The window must see both halves of a press or neither: on macOS 26
+/// it starts a gesture sequence on the press and ends it only on the matching
+/// release, so a swallowed release after a seen press (then the tab closing)
+/// left the window latched on recognizers whose view was gone, and no SwiftUI
+/// tap in that window fired again until relaunch.
 struct TabMiddleClickSequence {
     struct Outcome: Equatable {
         let deliversEvent: Bool
         let closesTab: Bool
     }
 
+    private var claimedPress = false
+
     mutating func handle(_ type: NSEvent.EventType, buttonNumber: Int, isOverTab: Bool) -> Outcome {
-        guard buttonNumber == 2, type == .otherMouseUp, isOverTab else {
+        guard buttonNumber == 2 else { return Outcome(deliversEvent: true, closesTab: false) }
+        switch type {
+        case .otherMouseDown:
+            claimedPress = isOverTab
+            return Outcome(deliversEvent: !isOverTab, closesTab: false)
+        case .otherMouseUp:
+            guard claimedPress else { return Outcome(deliversEvent: true, closesTab: false) }
+            claimedPress = false
+            return Outcome(deliversEvent: false, closesTab: isOverTab)
+        default:
             return Outcome(deliversEvent: true, closesTab: false)
         }
-        return Outcome(deliversEvent: false, closesTab: true)
     }
 }
 
