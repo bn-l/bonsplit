@@ -1297,6 +1297,21 @@ private struct FaviconIconView: NSViewRepresentable {
     }
 }
 
+/// What the tab's middle-click monitor does with one middle-button event.
+struct TabMiddleClickSequence {
+    struct Outcome: Equatable {
+        let deliversEvent: Bool
+        let closesTab: Bool
+    }
+
+    mutating func handle(_ type: NSEvent.EventType, buttonNumber: Int, isOverTab: Bool) -> Outcome {
+        guard buttonNumber == 2, type == .otherMouseUp, isOverTab else {
+            return Outcome(deliversEvent: true, closesTab: false)
+        }
+        return Outcome(deliversEvent: false, closesTab: true)
+    }
+}
+
 private struct MiddleClickMonitorView: NSViewRepresentable {
     let onMiddleClick: () -> Void
 
@@ -1304,11 +1319,17 @@ private struct MiddleClickMonitorView: NSViewRepresentable {
         var onMiddleClick: (() -> Void)?
         weak var view: NSView?
         var monitor: Any?
+        var sequence = TabMiddleClickSequence()
 
         deinit {
             if let monitor {
                 NSEvent.removeMonitor(monitor)
             }
+        }
+
+        func isOverTab(_ event: NSEvent) -> Bool {
+            guard let view, let window = view.window, event.window === window else { return false }
+            return view.bounds.contains(view.convert(event.locationInWindow, from: nil))
         }
     }
 
@@ -1322,18 +1343,19 @@ private struct MiddleClickMonitorView: NSViewRepresentable {
         context.coordinator.view = view
         context.coordinator.onMiddleClick = onMiddleClick
 
-        // Monitor only middle clicks so we don't break drag/reorder or normal selection.
+        // Monitor only middle-button events so we don't break drag/reorder or normal selection.
         let coordinator = context.coordinator
-        coordinator.monitor = NSEvent.addLocalMonitorForEvents(matching: [.otherMouseUp]) { [weak coordinator] event in
-            guard event.buttonNumber == 2 else { return event }
-            guard let coordinator, let v = coordinator.view, let w = v.window else { return event }
-            guard event.window === w else { return event }
-
-            let p = v.convert(event.locationInWindow, from: nil)
-            guard v.bounds.contains(p) else { return event }
-
-            coordinator.onMiddleClick?()
-            return nil // swallow so it doesn't also select the tab
+        coordinator.monitor = NSEvent.addLocalMonitorForEvents(matching: [.otherMouseDown, .otherMouseUp]) { [weak coordinator] event in
+            guard let coordinator else { return event }
+            let outcome = coordinator.sequence.handle(
+                event.type,
+                buttonNumber: event.buttonNumber,
+                isOverTab: coordinator.isOverTab(event)
+            )
+            if outcome.closesTab {
+                coordinator.onMiddleClick?()
+            }
+            return outcome.deliversEvent ? event : nil
         }
 
         return view
