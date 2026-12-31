@@ -980,6 +980,8 @@ struct TabContextMenuState {
     let hasSplits: Bool
     let shortcuts: [TabContextAction: KeyboardShortcut]
     var canDisconnectRemote: Bool = false
+    var notificationsMuted: Bool = false
+    var canCopyAgentID: Bool = false
 
     var canMarkAsUnread: Bool {
         !isUnread
@@ -1008,7 +1010,9 @@ struct TabContextMenuState {
         isFullWidthTabMode: Bool = false,
         hasSplits: Bool,
         shortcuts: [TabContextAction: KeyboardShortcut],
-        canDisconnectRemote: Bool = false
+        canDisconnectRemote: Bool = false,
+        notificationsMuted: Bool = false,
+        canCopyAgentID: Bool = false
     ) {
         self.isPinned = isPinned
         self.isUnread = isUnread
@@ -1029,6 +1033,8 @@ struct TabContextMenuState {
         self.hasSplits = hasSplits
         self.shortcuts = shortcuts
         self.canDisconnectRemote = canDisconnectRemote
+        self.notificationsMuted = notificationsMuted
+        self.canCopyAgentID = canCopyAgentID
     }
 
     @MainActor
@@ -1071,7 +1077,9 @@ struct TabContextMenuState {
             isFullWidthTabMode: pane.isFullWidthTabMode,
             hasSplits: splitViewController.rootNode.allPaneIds.count > 1,
             shortcuts: controller.contextMenuShortcuts,
-            canDisconnectRemote: controller.tabContextDisconnectRemoteAvailabilityProvider?(TabID(id: tab.id), pane.id) ?? false
+            canDisconnectRemote: controller.tabContextDisconnectRemoteAvailabilityProvider?(TabID(id: tab.id), pane.id) ?? false,
+            notificationsMuted: tab.notificationsMuted,
+            canCopyAgentID: controller.tabContextCopyAgentIDAvailabilityProvider?(TabID(id: tab.id), pane.id) ?? false
         )
     }
 }

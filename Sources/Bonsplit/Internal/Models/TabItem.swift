@@ -24,6 +24,7 @@ struct TabItem: Identifiable, Hashable, Codable {
     var kind: String?
     var isDirty: Bool
     var showsNotificationBadge: Bool
+    var notificationsMuted: Bool
     var isLoading: Bool
     var isAudioMuted: Bool
     /// Whether the tab is actively producing audible audio (library
@@ -46,7 +47,8 @@ struct TabItem: Identifiable, Hashable, Codable {
         isAudioMuted: Bool = false,
         isAudioPlaying: Bool = false,
         isPinned: Bool = false,
-        showsRemoteIndicator: Bool = false
+        showsRemoteIndicator: Bool = false,
+        notificationsMuted: Bool = false
     ) {
         self.id = id
         self.title = title
@@ -57,6 +59,7 @@ struct TabItem: Identifiable, Hashable, Codable {
         self.kind = kind
         self.isDirty = isDirty
         self.showsNotificationBadge = showsNotificationBadge
+        self.notificationsMuted = notificationsMuted
         self.isLoading = isLoading
         self.isAudioMuted = isAudioMuted
         self.isAudioPlaying = isAudioPlaying
@@ -82,6 +85,7 @@ struct TabItem: Identifiable, Hashable, Codable {
         case kind
         case isDirty
         case showsNotificationBadge
+        case notificationsMuted
         case isLoading
         case isAudioMuted
         case isAudioPlaying
@@ -100,6 +104,7 @@ struct TabItem: Identifiable, Hashable, Codable {
         self.kind = try c.decodeIfPresent(String.self, forKey: .kind)
         self.isDirty = try c.decodeIfPresent(Bool.self, forKey: .isDirty) ?? false
         self.showsNotificationBadge = try c.decodeIfPresent(Bool.self, forKey: .showsNotificationBadge) ?? false
+        self.notificationsMuted = try c.decodeIfPresent(Bool.self, forKey: .notificationsMuted) ?? false
         self.isLoading = try c.decodeIfPresent(Bool.self, forKey: .isLoading) ?? false
         self.isAudioMuted = try c.decodeIfPresent(Bool.self, forKey: .isAudioMuted) ?? false
         self.isAudioPlaying = try c.decodeIfPresent(Bool.self, forKey: .isAudioPlaying) ?? false
@@ -118,6 +123,7 @@ struct TabItem: Identifiable, Hashable, Codable {
         try c.encodeIfPresent(kind, forKey: .kind)
         try c.encode(isDirty, forKey: .isDirty)
         try c.encode(showsNotificationBadge, forKey: .showsNotificationBadge)
+        try c.encode(notificationsMuted, forKey: .notificationsMuted)
         try c.encode(isLoading, forKey: .isLoading)
         try c.encode(isAudioMuted, forKey: .isAudioMuted)
         try c.encode(isAudioPlaying, forKey: .isAudioPlaying)

@@ -15,6 +15,8 @@ public struct Tab: Identifiable, Hashable, Sendable {
     public let isDirty: Bool
     /// Whether the tab should show an "unread/activity" badge (library consumer-defined meaning).
     public let showsNotificationBadge: Bool
+    /// Whether the host keeps this tab out of its notifications. Its badge is drawn gray.
+    public let notificationsMuted: Bool
     /// Whether the tab should show an activity/loading indicator (e.g. spinning icon).
     public let isLoading: Bool
     /// Whether the tab should show browser audio as muted.
@@ -41,7 +43,8 @@ public struct Tab: Identifiable, Hashable, Sendable {
         isAudioMuted: Bool = false,
         isAudioPlaying: Bool = false,
         isPinned: Bool = false,
-        showsRemoteIndicator: Bool = false
+        showsRemoteIndicator: Bool = false,
+        notificationsMuted: Bool = false
     ) {
         self.id = id
         self.title = title
@@ -52,6 +55,7 @@ public struct Tab: Identifiable, Hashable, Sendable {
         self.kind = kind
         self.isDirty = isDirty
         self.showsNotificationBadge = showsNotificationBadge
+        self.notificationsMuted = notificationsMuted
         self.isLoading = isLoading
         self.isAudioMuted = isAudioMuted
         self.isAudioPlaying = isAudioPlaying
@@ -69,6 +73,7 @@ public struct Tab: Identifiable, Hashable, Sendable {
         self.kind = tabItem.kind
         self.isDirty = tabItem.isDirty
         self.showsNotificationBadge = tabItem.showsNotificationBadge
+        self.notificationsMuted = tabItem.notificationsMuted
         self.isLoading = tabItem.isLoading
         self.isAudioMuted = tabItem.isAudioMuted
         self.isAudioPlaying = tabItem.isAudioPlaying

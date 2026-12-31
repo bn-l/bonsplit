@@ -293,9 +293,9 @@ enum TabBarColors {
         Color(nsColor: .systemBlue)
     }
 
-    static func notificationBadge(for appearance: BonsplitConfiguration.Appearance) -> Color {
+    static func notificationBadge(for appearance: BonsplitConfiguration.Appearance, muted: Bool) -> Color {
         _ = appearance
-        return notificationBadge
+        return muted ? Color(nsColor: .systemGray) : notificationBadge
     }
 
     // MARK: - Shadows

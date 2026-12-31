@@ -96,6 +96,12 @@ public final class BonsplitController {
     /// the provider) to hide it.
     @ObservationIgnored public var tabContextDisconnectRemoteAvailabilityProvider: ((TabID, PaneID) -> Bool)?
 
+    /// Host-provided synchronous check that decides whether the tab context menu should
+    /// surface a "Copy Agent ID" action for the tab (e.g. a terminal that hosts a coding
+    /// agent session). Return `true` to show the item, `false` (or omit the provider) to
+    /// hide it.
+    @ObservationIgnored public var tabContextCopyAgentIDAvailabilityProvider: ((TabID, PaneID) -> Bool)?
+
     /// Called when the user explicitly requests to close a tab from the tab strip UI.
     /// Internal host-driven closes should not use this hook.
     @ObservationIgnored public var onTabCloseRequest: ((_ tabId: TabID, _ paneId: PaneID, _ source: TabCloseRequestSource) -> Void)?
@@ -263,6 +269,7 @@ public final class BonsplitController {
     ///   - isAudioMuted: New browser-audio mute state (pass nil to keep current)
     ///   - isAudioPlaying: New audible-audio state (pass nil to keep current)
     ///   - isPinned: New pinned state (pass nil to keep current)
+    ///   - notificationsMuted: New notification mute state (pass nil to keep current)
     public func updateTab(
         _ tabId: TabID,
         title: String? = nil,
@@ -277,7 +284,8 @@ public final class BonsplitController {
         isAudioMuted: Bool? = nil,
         isAudioPlaying: Bool? = nil,
         isPinned: Bool? = nil,
-        showsRemoteIndicator: Bool? = nil
+        showsRemoteIndicator: Bool? = nil,
+        notificationsMuted: Bool? = nil
     ) {
         guard let (pane, tabIndex) = findTabInternal(tabId) else { return }
         let currentTab = pane.tabs[tabIndex]
@@ -294,7 +302,8 @@ public final class BonsplitController {
             isAudioMuted.map { currentTab.isAudioMuted != $0 } ?? false ||
             isAudioPlaying.map { currentTab.isAudioPlaying != $0 } ?? false ||
             isPinned.map { currentTab.isPinned != $0 } ?? false ||
-            showsRemoteIndicator.map { currentTab.showsRemoteIndicator != $0 } ?? false
+            showsRemoteIndicator.map { currentTab.showsRemoteIndicator != $0 } ?? false ||
+            notificationsMuted.map { currentTab.notificationsMuted != $0 } ?? false
         guard didChange else { return }
 
         if let title = title {
@@ -335,6 +344,9 @@ public final class BonsplitController {
         }
         if let showsRemoteIndicator = showsRemoteIndicator {
             pane.tabs[tabIndex].showsRemoteIndicator = showsRemoteIndicator
+        }
+        if let notificationsMuted = notificationsMuted {
+            pane.tabs[tabIndex].notificationsMuted = notificationsMuted
         }
     }
 
@@ -506,7 +518,8 @@ public final class BonsplitController {
                 isAudioMuted: tab.isAudioMuted,
                 isAudioPlaying: tab.isAudioPlaying,
                 isPinned: tab.isPinned,
-                showsRemoteIndicator: tab.showsRemoteIndicator
+                showsRemoteIndicator: tab.showsRemoteIndicator,
+                notificationsMuted: tab.notificationsMuted
             )
         } else {
             internalTab = nil
@@ -575,7 +588,8 @@ public final class BonsplitController {
             isAudioMuted: tab.isAudioMuted,
             isAudioPlaying: tab.isAudioPlaying,
             isPinned: tab.isPinned,
-            showsRemoteIndicator: tab.showsRemoteIndicator
+            showsRemoteIndicator: tab.showsRemoteIndicator,
+            notificationsMuted: tab.notificationsMuted
         )
 
         // Perform split with insertion side.

@@ -5,6 +5,7 @@ public enum TabContextAction: String, CaseIterable, Sendable {
     case rename
     case clearName
     case copyIdentifiers
+    case copyAgentID
     case closeToLeft
     case closeToRight
     case closeOthers
@@ -20,6 +21,7 @@ public enum TabContextAction: String, CaseIterable, Sendable {
     case togglePin
     case markAsRead
     case markAsUnread
+    case toggleNotificationsMute
     case toggleZoom
     case toggleFullWidthTab
     case disconnectRemote

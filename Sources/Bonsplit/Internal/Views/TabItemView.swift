@@ -789,7 +789,7 @@ struct TabItemView: View {
                 .tabBarButtonAnimationsDisabled()
             } else if tab.showsNotificationBadge {
                 Circle()
-                    .fill(TabBarColors.notificationBadge(for: appearance))
+                    .fill(TabBarColors.notificationBadge(for: appearance, muted: tab.notificationsMuted))
                     .frame(width: TabBarMetrics.notificationBadgeSize, height: TabBarMetrics.notificationBadgeSize)
                     .allowsHitTesting(false)
             } else if tab.isDirty {
@@ -982,6 +982,7 @@ struct TabItemView: View {
         if tab.isLoading { parts.append("Loading") }
         if tab.isPinned { parts.append("Pinned") }
         if tab.showsNotificationBadge { parts.append("Unread") }
+        if tab.notificationsMuted { parts.append("Notifications muted") }
         if tab.isDirty { parts.append("Modified") }
         if tab.isAudioMuted {
             parts.append(Bundle.module.localizedString(forKey: "tabContext.audioMutedAccessibility", value: "Muted", table: nil))
@@ -1029,7 +1030,7 @@ struct TabItemView: View {
                 HStack(spacing: 2) {
                     if tab.showsNotificationBadge {
                         Circle()
-                            .fill(TabBarColors.notificationBadge(for: appearance))
+                            .fill(TabBarColors.notificationBadge(for: appearance, muted: tab.notificationsMuted))
                             .frame(width: TabBarMetrics.notificationBadgeSize, height: TabBarMetrics.notificationBadgeSize)
                     }
                     if tab.isDirty {
@@ -1657,7 +1658,27 @@ enum TabContextMenuBuilder {
             )
         }
 
+        addAction(
+            title: state.notificationsMuted
+                ? localized("tabContext.unmuteNotifications", defaultValue: "Unmute Notifications")
+                : localized("tabContext.muteNotifications", defaultValue: "Mute Notifications"),
+            action: .toggleNotificationsMute,
+            state: state,
+            target: target,
+            to: menu
+        )
+
         menu.addItem(.separator())
+
+        if state.canCopyAgentID {
+            addAction(
+                title: localized("command.copyAgentID.title", defaultValue: "Copy Agent ID"),
+                action: .copyAgentID,
+                state: state,
+                target: target,
+                to: menu
+            )
+        }
 
         addAction(
             title: localized("command.copyIdentifiers.title", defaultValue: "Copy IDs"),
